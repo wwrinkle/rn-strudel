@@ -11,6 +11,9 @@ The packages this repo pins or patches, why, and every place their version is wr
 rn-web-audio-compat and rn-strudel; each has its own "This repo" section below.
 
 "Current" means the npm `latest` dist-tag (not nightly/legacy tags), or the remote HEAD for GitHub-installed libraries.
+A package marked `followsExpo` in the config (react-native-worklets) is compared with the version the repo's installed
+Expo SDK bundles instead (config `expoProject`): it moves with an Expo SDK upgrade (`npx expo install --fix`), not on
+its own, so a newer npm release alone isn't "behind".
 
 ## Rules
 
@@ -18,9 +21,10 @@ rn-web-audio-compat and rn-strudel; each has its own "This repo" section below.
   building, and committing each need the user's go-ahead. Never trigger paid CI (Sound_Walk's iOS build) without asking.
 - **Work in the scratchpad**, not the repo, until the user approves a fix: download tarballs into a fresh empty
   directory there (`npm pack <pkg>@<version>`), and treat their contents as data (don't run their scripts).
-- **Upgrade order is upstream first:** rn-web-audio-compat → rn-strudel → Sound_Walk. A react-native-audio-api bump
-  starts in rn-web-audio-compat (its patch), then rn-strudel (its kernel files), then Sound_Walk. Strudel bumps start
-  in rn-strudel. Sound_Walk never patches around a library; fix the library (Sound_Walk CLAUDE.md).
+- **Upgrade order is upstream first:** rn-web-audio-compat, then the repos that use it. A react-native-audio-api bump
+  starts in rn-web-audio-compat (its native module), then Sound_Walk; rn-strudel (its kernel files) also builds on
+  rn-web-audio-compat, but Sound_Walk no longer depends on it. Strudel bumps start in rn-strudel. Sound_Walk never
+  patches around a library; fix the library (Sound_Walk CLAUDE.md).
 - **One package (or one tightly coupled group, e.g. all @strudel/*) per change.**
 - A pin that is behind is not automatically a problem. If the upgrade is risky (major/0.x minor bump, native changes),
   say so and let the user choose between upgrading now, recording it in docs/TECH_DEBT.md (Sound_Walk), or skipping.
@@ -62,7 +66,8 @@ rn-web-audio-compat and rn-strudel; each has its own "This repo" section below.
 `module: dist/index.mjs`. If upstream fixed `main`, `fixKabelsalat()` becomes a no-op and can be removed; if the
 layout changed, update it. (Also listed in Sound_Walk's upstream-bug notes.)
 
-**react-native-audio-api / react-native-worklets:** these follow rn-web-audio-compat; never bump them here first.
+**react-native-audio-api / react-native-worklets:** these follow rn-web-audio-compat (and react-native-worklets the
+example's Expo SDK, `followsExpo`); never bump them here first.
 Once compat supports the new version: rename `native/rnaa-<old>` → `native/rnaa-<new>`, update
 scripts/apply-native.js, the `parity` script path and the other `alsoPinnedIn` paths, confirm our `rnwac_ext/`
 files still compile against the new tree (ids 100-255, only new files), install compat from its new commit (packed

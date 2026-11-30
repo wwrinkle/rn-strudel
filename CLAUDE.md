@@ -3,6 +3,16 @@
 Read [README.md](README.md) and [docs/FINDINGS.md](docs/FINDINGS.md), and rn-web-audio-compat's docs/FINDINGS.md
 before touching anything that runs on the audio thread.
 
+- **Pending upgrade (noted 2026-11-30, not started):** this repo is still on react-native-audio-api 0.13.6 with the old
+  native patch (`native/rnaa-0.13.6/`, applied by `scripts/apply-native.js`) and Expo SDK 57. rn-web-audio-compat has
+  moved on: since rnaa 1.0 it has no patch and builds its kernels in its own native module on
+  `<audioapi/compatibility/StableAPI.h>`. It is now on react-native-audio-api 1.0.2 (peer `^1.0.2`) with
+  react-native-audio-worklets 0.1.0, and its example is on Expo SDK 58 (react-native 0.88.1, react-native-worklets
+  0.13.0). Porting this repo means moving the `StrudelKernels` to that stable-API extension model (see
+  rn-web-audio-compat's native/README.md and `common/cpp/rnwac/`), dropping the 0.13.6 patch and `apply-native.js`,
+  then the Expo 58 bump. 1.0.2 fixes the event-queue exhaustion (rnaa #1487); `DelayNode.delayTime` still ignores
+  connected signals (#1491, fix on upstream main, unreleased). Sound_Walk no longer uses this library (it moved to
+  Tone.js), so nothing downstream waits on this. Run `/upgrade-pinned-deps` here when starting.
 - **License:** AGPL-3.0-or-later (ports superdough code). Anything generic (not derived from Strudel) belongs in the MIT
   sibling `rn-web-audio-compat` instead.
 - **Processors:** `src/processors/*.ts` are ports of superdough's `worklets.mjs`, parity-tested against the real

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Periodic check that the pinned/patched upstream packages listed in .claude/pinned-deps.json are at their latest
-// stable release (npm `latest` dist-tag) and, for GitHub-installed libraries, at the remote's HEAD commit.
+// stable release (npm `latest` dist-tag; for a package marked `followsExpo`, the version the installed Expo SDK
+// bundles) and, for GitHub-installed libraries, at the remote's HEAD commit.
 //
 // Run as a Claude Code SessionStart hook (see .claude/settings.json). It only looks things up (registry metadata,
 // git ls-remote): it never installs, downloads tarballs or edits files. At most once every `intervalDays`, tracked by
@@ -43,6 +44,21 @@ function pinsOf(name, files) {
     }
   }
   return out;
+}
+
+// For a package the Expo SDK pins (config `expoProject` + the dep's `followsExpo`): the version the project's
+// installed Expo SDK bundles (expo/bundledNativeModules.json, found by walking up from the project like Node does).
+// Newer releases than that aren't installable through `npx expo install`, so they don't count as behind.
+function expoBundled(name, config) {
+  if (!config.expoProject) return null;
+  for (let dir = path.join(ROOT, config.expoProject); ; dir = path.dirname(dir)) {
+    const p = path.join(dir, 'node_modules', 'expo', 'bundledNativeModules.json');
+    if (fs.existsSync(p)) {
+      const spec = readJson(p)[name];
+      return spec && parse(spec) ? spec.replace(/^[~^]/, '') : null;
+    }
+    if (dir === path.dirname(dir)) return null;
+  }
 }
 
 function installedVersion(name) {
@@ -102,16 +118,19 @@ async function check(config) {
         issues.push(`${dep.name}: registry lookup failed (${err.message})`);
         return;
       }
+      const expo = dep.followsExpo ? expoBundled(dep.name, config) : null;
+      const target = expo ?? latest;
       // Prefer an exact/tilde/caret pin (what's actually tested) over an open peer range like >=0.10.1.
       const specs = pins.map((p) => p.spec);
       const current = dep.installedOnly
         ? installed
         : specs.find((s) => /^[~^]?\d/.test(s)) ?? specs.find((s) => parse(s)) ?? installed;
-      const behind = parse(current) && parse(latest) && cmp(parse(current), parse(latest)) < 0;
-      rows.push({ name: dep.name, current: current ?? '?', latest, behind, note: dep.why });
+      const behind = parse(current) && parse(target) && cmp(parse(current), parse(target)) < 0;
+      rows.push({ name: dep.name, current: current ?? '?', latest: expo ? `${expo} (Expo; npm ${latest})` : latest, behind, note: dep.why });
       if (behind) {
-        const major = parse(current)[0] !== parse(latest)[0] || (parse(current)[0] === 0 && parse(current)[1] !== parse(latest)[1]);
-        issues.push(`${dep.name}: pinned ${current}, latest ${latest}${major ? ' (breaking-range bump)' : ''}`);
+        const major = parse(current)[0] !== parse(target)[0] || (parse(current)[0] === 0 && parse(current)[1] !== parse(target)[1]);
+        const what = expo ? `the Expo SDK bundles ${expo}` : `latest ${latest}`;
+        issues.push(`${dep.name}: pinned ${current}, ${what}${major ? ' (breaking-range bump)' : ''}`);
       }
       // All exact pins of the same package in this repo should agree.
       const exact = [...new Set(pins.map((p) => p.spec).filter((s) => /^\d/.test(s)))];

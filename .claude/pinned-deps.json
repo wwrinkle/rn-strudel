@@ -1,5 +1,6 @@
 {
   "intervalDays": 3,
+  "expoProject": "example",
   "packageJsons": ["package.json", "example/package.json"],
   "peerSources": ["rn-web-audio-compat"],
   "npm": [
@@ -13,8 +14,16 @@
       "why": "Scheduler and Pattern API; src/strudel.d.ts is generated from it (npm run gen-types).",
       "alsoPinnedIn": ["package.json dependencies", "example/package.json"]
     },
-    { "name": "@strudel/mini", "why": "Mini-notation; feeds src/strudel.d.ts.", "alsoPinnedIn": ["package.json", "example/package.json"] },
-    { "name": "@strudel/tonal", "why": "Scales/voicings; feeds src/strudel.d.ts.", "alsoPinnedIn": ["package.json", "example/package.json"] },
+    {
+      "name": "@strudel/mini",
+      "why": "Mini-notation; feeds src/strudel.d.ts.",
+      "alsoPinnedIn": ["package.json", "example/package.json"]
+    },
+    {
+      "name": "@strudel/tonal",
+      "why": "Scales/voicings; feeds src/strudel.d.ts.",
+      "alsoPinnedIn": ["package.json", "example/package.json"]
+    },
     {
       "name": "@strudel/webaudio",
       "why": "Wires superdough to Strudel's output; the superdough patches go through it.",
@@ -39,7 +48,11 @@
     {
       "name": "react-native-worklets",
       "why": "Processor ports run as worklets ('worklet' directive in process()).",
-      "alsoPinnedIn": ["package.json peerDependencies (>= range)", "example/package.json"]
+      "alsoPinnedIn": [
+        "package.json peerDependencies (>= range)",
+        "example/package.json"
+      ],
+      "followsExpo": true
     }
   ],
   "github": [
