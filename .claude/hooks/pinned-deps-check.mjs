@@ -11,7 +11,7 @@
 //   node .claude/hooks/pinned-deps-check.mjs            hook mode (respects the interval, prints hook JSON)
 //   node .claude/hooks/pinned-deps-check.mjs --report   always check, print a plain-text table (used by the skill)
 //
-// The same script lives in Sound_Walk, rn-web-audio-compat and rn-strudel; keep the copies identical.
+// The same script lives in Ardsley-Park-Sound-Walk, rn-web-audio-compat and rn-strudel; keep the copies identical.
 
 import fs from 'node:fs';
 import path from 'node:path';

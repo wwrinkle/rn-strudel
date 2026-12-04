@@ -11,7 +11,7 @@ before touching anything that runs on the audio thread.
   0.13.0). Porting this repo means moving the `StrudelKernels` to that stable-API extension model (see
   rn-web-audio-compat's native/README.md and `common/cpp/rnwac/`), dropping the 0.13.6 patch and `apply-native.js`,
   then the Expo 58 bump. 1.0.2 fixes the event-queue exhaustion (rnaa #1487); `DelayNode.delayTime` still ignores
-  connected signals (#1491, fix on upstream main, unreleased). Sound_Walk no longer uses this library (it moved to
+  connected signals (#1491, fix on upstream main, unreleased). Ardsley-Park-Sound-Walk no longer uses this library (it moved to
   Tone.js), so nothing downstream waits on this. Run `/upgrade-pinned-deps` here when starting.
 - **License:** AGPL-3.0-or-later (ports superdough code). Anything generic (not derived from Strudel) belongs in the MIT
   sibling `rn-web-audio-compat` instead.
@@ -43,4 +43,4 @@ before touching anything that runs on the audio thread.
 - **Pinned/patched upstream versions:** a SessionStart hook (`.claude/hooks/pinned-deps-check.mjs`, config in
   `.claude/pinned-deps.json`) checks every 3 days that they are at npm `latest` (GitHub libraries: remote HEAD) and
   reports what is behind; `/upgrade-pinned-deps` investigates and applies upgrades, asking before each step. The
-  same setup is in Sound_Walk, rn-web-audio-compat and rn-strudel; keep the script identical across the three.
+  same setup is in Ardsley-Park-Sound-Walk, rn-web-audio-compat and rn-strudel; keep the script identical across the three.
